@@ -186,15 +186,14 @@ function hero(t, mode) {
   return svg({ w: W, h: H, label, fonts: ["sans", "mono"], body });
 }
 
-// ---- Section titles (ui/SectionTitle.tsx): number label after an accent bar, over the title ----
+// ---- Section titles (ui/SectionTitle.tsx) ----
 
-function title(n, text, t) {
-  const num = `${String(n).padStart(2, "0")}.`;
+// With only two sections the number is left out: just the short accent bar over the title.
+function title(text, t) {
   const body =
-    `<rect x="1" y="16" width="22" height="4" fill="${t.accent}"/>` +
-    `<text class="s" x="32" y="23.5" font-size="14" font-weight="600" letter-spacing="1.7" fill="${t.muted}">${num}</text>` +
-    `<text class="s" x="0" y="66" font-size="36" font-weight="700" letter-spacing="-0.7" fill="${t.text}">${esc(text)}</text>`;
-  return svg({ w: 560, h: 80, label: text, fonts: ["sans"], body });
+    `<rect x="1" y="8" width="22" height="4" fill="${t.accent}"/>` +
+    `<text class="s" x="0" y="56" font-size="36" font-weight="700" letter-spacing="-0.7" fill="${t.text}">${esc(text)}</text>`;
+  return svg({ w: 560, h: 70, label: text, fonts: ["sans"], body });
 }
 
 // ---- Tech stack (content/stack.ts) ----
@@ -405,11 +404,14 @@ function stack(t, mode) {
 
 // ---- Write everything ----
 
-const TITLES = ["Tech stack", "Experience"];
+const TITLES = [
+  ["stack", "Tech stack"],
+  ["experience", "Experience"],
+];
 
 for (const [mode, t] of Object.entries(THEMES)) {
   out(`hero-${mode}.svg`, hero(t, mode));
-  TITLES.forEach((text, i) => out(`titles/${String(i + 1).padStart(2, "0")}-${mode}.svg`, title(i + 1, text, t)));
+  for (const [id, text] of TITLES) out(`titles/${id}-${mode}.svg`, title(text, t));
   out(`stack-${mode}.svg`, stack(t, mode));
   out(`route-${mode}.svg`, route(t));
   for (const b of BUTTONS) out(`buttons/${b[0]}-${mode}.svg`, button(b, t, mode));

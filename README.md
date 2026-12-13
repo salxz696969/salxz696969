@@ -13,7 +13,7 @@
 
 <br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/titles/01-dark.svg"><img src="./assets/titles/01-light.svg" height="80" alt="01. Tech stack"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/titles/stack-dark.svg"><img src="./assets/titles/stack-light.svg" height="70" alt="Tech stack"></picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg">
@@ -22,7 +22,7 @@
 
 <br><br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/titles/02-dark.svg"><img src="./assets/titles/02-light.svg" height="80" alt="02. Experience"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/titles/experience-dark.svg"><img src="./assets/titles/experience-light.svg" height="70" alt="Experience"></picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/route-dark.svg">
