@@ -15,16 +15,10 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/titles/01-dark.svg"><img src="./assets/titles/01-light.svg" height="80" alt="01. About me"></picture>
 
-I'm a software developer who builds web apps and AI tools. I learned through internships and team projects, and I enjoy solving real problems with practical software.
-
-<table>
-  <tr>
-    <td valign="top"><sub>NOW</sub><br><b>AI Developer Intern</b><br><sub>CamCyber · since Aug 2026</sub></td>
-    <td valign="top"><sub>EDUCATION</sub><br><b>Bachelor of Computer Science</b><br><sub>CADT · 2024 – present</sub></td>
-    <td valign="top"><sub>LOCATION</sub><br><b>Phnom Penh</b><br><sub>Cambodia · UTC+7</sub></td>
-    <td valign="top"><sub>LANGUAGES</sub><br><b>Khmer</b> <sub>Native</sub><br><b>English</b> <sub>IELTS 6.0</sub><br><b>Japanese</b> <sub>JLPT N4</sub></td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/about-dark.svg">
+  <img src="./assets/about-light.svg" width="100%" alt="I'm a software developer who builds web apps and AI tools. I learned through internships and team projects, and I enjoy solving real problems with practical software. Now: AI Developer Intern at CamCyber, since Aug 2026. Education: Bachelor of Computer Science, CADT, 2024 to present. Location: Phnom Penh, Cambodia, UTC+7. Languages: Khmer (native), English (IELTS 6.0), Japanese (JLPT N4).">
+</picture>
 
 <br>
 
