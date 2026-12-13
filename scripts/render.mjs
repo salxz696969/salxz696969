@@ -177,7 +177,7 @@ function title(n, text, t) {
   return svg({ w: 560, h: 80, label: text, fonts: ["sans"], body });
 }
 
-// ---- Tech stack (content/stack.ts): one panel per group ----
+// ---- Tech stack (content/stack.ts) ----
 
 const STACK = [
   ["Languages", [["JavaScript", "javascript"], ["TypeScript", "typescript"], ["Python", "python"], ["Dart", "dart"]]],
@@ -188,34 +188,6 @@ const STACK = [
   ["Tools & Cloud", [["Git", "git"], ["Docker", "docker"], ["Cloudflare R2", "cloudflare"], ["GitHub", "github"]]],
 ];
 
-function stack(t) {
-  const W = 880;
-  const cols = 3;
-  const gap = 20;
-  const pw = (W - gap * (cols - 1)) / cols;
-  const rowH = 34;
-  const ph = 64 + 6 * rowH + 10;
-  const H = ph * 2 + gap;
-  let body = "";
-  STACK.forEach(([group, items], i) => {
-    const x = (i % cols) * (pw + gap);
-    const y = Math.floor(i / cols) * (ph + gap);
-    body +=
-      `<rect x="${x + 0.5}" y="${y + 0.5}" width="${pw - 1}" height="${ph - 1}" rx="18" fill="${t.panel}" stroke="${t.line}"/>` +
-      `<text class="m" x="${x + 22}" y="${y + 34}" font-size="13" font-weight="500" letter-spacing="0.6" fill="${t.accent}">${String(i + 1).padStart(2, "0")}</text>` +
-      `<text class="s" x="${x + 50}" y="${y + 35}" font-size="17" font-weight="700" fill="${t.text}">${esc(group)}</text>` +
-      `<line x1="${x + 22}" y1="${y + 52}" x2="${x + pw - 22}" y2="${y + 52}" stroke="${t.line}"/>`;
-    items.forEach(([name, slug], j) => {
-      const { path, color } = logo(slug, t);
-      const iy = y + 64 + j * rowH;
-      body +=
-        `<g transform="translate(${x + 22} ${iy + 4}) scale(0.8333)"><path d="${path}" fill="${color}"/></g>` +
-        `<text class="s" x="${x + 54}" y="${iy + 19}" font-size="15" font-weight="500" fill="${t.text}">${esc(name)}</text>`;
-    });
-  });
-  const label = STACK.map(([g, items]) => `${g}: ${items.map(([n]) => n).join(", ")}`).join(". ");
-  return svg({ w: W, h: H, label, fonts: ["sans", "mono"], body });
-}
 
 // ---- Experience: the drive's route bar, one stop per place ----
 
@@ -485,6 +457,8 @@ function about(t, mode) {
 //   panels   the six group panels, with small gray buttons inside
 
 const STACK_STYLES = ["fill", "accent", "tint", "outline", "panels"];
+/** The style the README uses. */
+const STACK_STYLE = "fill";
 
 const rgba = (hex, a) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -607,7 +581,7 @@ for (const [mode, t] of Object.entries(THEMES)) {
   out(`hero-${mode}.svg`, hero(t, mode));
   out(`about-${mode}.svg`, about(t, mode));
   TITLES.forEach((text, i) => out(`titles/${String(i + 1).padStart(2, "0")}-${mode}.svg`, title(i + 1, text, t)));
-  out(`stack-${mode}.svg`, stack(t));
+  out(`stack-${mode}.svg`, stackButtons(STACK_STYLE, t, mode));
   out(`route-${mode}.svg`, route(t));
   for (const b of BUTTONS) out(`buttons/${b[0]}-${mode}.svg`, button(b, t, mode));
 }
