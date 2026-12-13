@@ -106,8 +106,6 @@ const out = (name, content) => {
 
 const LIGHT_MARKS = new Set(["angular", "express", "github", "json", "modelcontextprotocol", "nextdotjs", "opencode", "prisma"]);
 const CODEX = "M3.6 6.3 5 4.9l6.1 6.1L5 17.1l-1.4-1.4 4.7-4.7zM11.5 16.5h9v2h-9z";
-const LINKEDIN =
-  "M1.54 0H22.46A1.52 1.52 0 0 1 23.98 1.52V22.48A1.52 1.52 0 0 1 22.46 24H1.54A1.52 1.52 0 0 1 0.02 22.48V1.52A1.52 1.52 0 0 1 1.54 0zM3.29 5.37a2.06 2.06 0 1 0 4.12 0a2.06 2.06 0 1 0 -4.12 0zM3.56 9H7.1V20.42H3.56zM9.38 9L12.72 9L12.76 10.57L12.85 10.52L13.39 9.81L13.75 9.49L14.15 9.22L14.96 8.87L15.31 8.78L15.54 8.78L15.58 8.73L16.79 8.73L16.84 8.78L17.19 8.78L17.24 8.82L17.64 8.87L18.18 9.04L18.63 9.27L19.12 9.63L19.48 10.03L19.75 10.43L20.01 11.01L20.24 11.82L20.44 13.48L20.44 20.42L16.9 20.42L16.88 14.06L16.84 13.57L16.66 12.85L16.48 12.49L16.3 12.27L15.81 11.96L15.27 11.82L14.51 11.87L14.06 12L13.75 12.18L13.43 12.49L13.25 12.76L13.03 13.39L12.94 13.93L12.92 20.42L9.38 20.42z";
 
 function logo(slug, t) {
   if (slug === "codex") return { path: CODEX, color: t.mark };
@@ -261,8 +259,6 @@ const BUTTONS = [
   ["site", "saovisal.me", { lucide: "globe" }, true],
   ["terminal", "Terminal version", { lucide: "square-terminal" }, false],
   ["cv", "View CV", { lucide: "file-text" }, false],
-  ["linkedin", "LinkedIn", { brand: LINKEDIN, color: "#0a66c2" }, false],
-  ["email", "Email", { lucide: "mail" }, false],
 ];
 
 /**
@@ -357,7 +353,7 @@ function button([, text, icon, primary], t, mode) {
 
 // ---- Write everything ----
 
-const TITLES = ["About me", "Tech stack", "Projects", "Experience", "Contact"];
+const TITLES = ["About me", "Tech stack", "Experience"];
 
 for (const [mode, t] of Object.entries(THEMES)) {
   out(`hero-${mode}.svg`, hero(t, mode));
