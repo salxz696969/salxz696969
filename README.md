@@ -13,16 +13,7 @@
 
 <br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/titles/01-dark.svg"><img src="./assets/titles/01-light.svg" height="80" alt="01. About me"></picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/about-dark.svg">
-  <img src="./assets/about-light.svg" width="100%" alt="I'm a software developer who builds web apps and AI tools. I learned through internships and team projects, and I enjoy solving real problems with practical software. Now: AI Developer Intern at CamCyber, since Aug 2026. Education: Bachelor of Computer Science, CADT, 2024 to present. Location: Phnom Penh, Cambodia, UTC+7. Languages: Khmer (native), English (IELTS 6.0), Japanese (JLPT N4).">
-</picture>
-
-<br>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/titles/02-dark.svg"><img src="./assets/titles/02-light.svg" height="80" alt="02. Tech stack"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/titles/01-dark.svg"><img src="./assets/titles/01-light.svg" height="80" alt="01. Tech stack"></picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg">
@@ -31,17 +22,9 @@
 
 <br><br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/titles/03-dark.svg"><img src="./assets/titles/03-light.svg" height="80" alt="03. Experience"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/titles/02-dark.svg"><img src="./assets/titles/02-light.svg" height="80" alt="02. Experience"></picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/route-dark.svg">
   <img src="./assets/route-light.svg" width="100%" alt="Route: 1 CADT, 2 NGEP Batch II, 3 NEXT MAKE, 4 NGEP Batch III, 5 CamCyber">
 </picture>
-
-| Stop | Where | Role | When |
-| :-: | --- | --- | --- |
-| `05` | **CamCyber Tech Team**<br><sub>Built an AI chatbot with MCP tool integrations, so outside AI apps can work with the platform.</sub> | `AI Engineer Intern` | Aug 2026 – Present |
-| `04` | **Next-Gen Engagement Program · Batch III**<br><sub>Mentored CADT juniors building a real-world application as a team, and shared practical skills and resources.</sub> | `Mentor` | Aug – Sep 2026 |
-| `03` | **NEXT MAKE inc.co**<br><sub>Developed and maintained a full-stack web application for a Japanese client.</sub> | `Full-Stack Developer Intern` | Apr – Jul 2026 |
-| `02` | **Next-Gen Engagement Program · Batch II**<br><sub>Tutored CADT juniors on algorithms, JavaScript, web design and databases, then won 2nd place building KOMPLEX with my team.</sub> | `Tutoring` `Team Project` | Aug – Sep 2025 |
-| `01` | **Cambodia Academy of Digital Technology**<br><sub>Final-year student focused on software engineering, system design and building real projects in teams.</sub> | `Computer Science` `Software Engineering` | 2024 – Present |

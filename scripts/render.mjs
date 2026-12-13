@@ -6,7 +6,7 @@
 // Brand logos come from the portfolio's simple-icons and UI icons from its
 // lucide-react, so nothing is installed here.
 
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import zlib from "node:zlib";
@@ -118,6 +118,26 @@ function logo(slug, t) {
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(icon.hex.slice(i, i + 2), 16) / 255);
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return { path: icon.path, color: t === THEMES.dark && lum < 0.2 ? t.mark : `#${icon.hex}` };
+}
+
+// The site's tech stack draws the companies' own artwork from
+// public/stack-logos/ (lib/icons.ts STACK_ASSETS); the rest are simple-icons.
+const stackLogos = join(portfolio, "public", "stack-logos");
+// White marks there, drawn near-black on light backgrounds (globals.css: invert(1) brightness(0.3)).
+const WHITE_STACK_MARKS = new Set(["codex", "modelcontextprotocol", "github", "express", "opencode"]);
+const LIGHT_MARK_FILTER =
+  `<filter id="lm"><feColorMatrix type="matrix" values="-0.3 0 0 0 0.3 0 -0.3 0 0 0.3 0 0 -0.3 0 0.3 0 0 0 1 0"/></filter>`;
+
+/** A tech-stack logo as the site shows it, `size` px square at (x, y). */
+function stackLogo(slug, t, mode, x, y, size) {
+  const file = join(stackLogos, `${slug}.png`);
+  if (existsSync(file)) {
+    const href = `data:image/png;base64,${readFileSync(file).toString("base64")}`;
+    const filter = mode === "light" && WHITE_STACK_MARKS.has(slug) ? ` filter="url(#lm)"` : "";
+    return `<image x="${x}" y="${y}" width="${size}" height="${size}" href="${href}"${filter}/>`;
+  }
+  const { path, color } = logo(slug, t);
+  return `<g transform="translate(${x} ${y}) scale(${size / 24})"><path d="${path}" fill="${color}"/></g>`;
 }
 
 // ---- Hero: the first screen, with the robot ----
@@ -324,194 +344,40 @@ function button([, text, icon, primary], t, mode) {
   return svg({ w: W, h: H, label: text, fonts: ["sans"], body });
 }
 
-// ---- About: the site's bento (sections/About.tsx) ----
-
-/** A Phosphor icon's fill-weight paths (the site's UI icons for the bento). */
-function phosphor(name) {
-  const src = readFileSync(join(modules, "@phosphor-icons", "react", "dist", "defs", `${name}.es.js`), "utf8");
-  const entry = src.slice(src.indexOf('"fill"'));
-  const block = entry.slice(0, entry.indexOf("\n  ]"));
-  return [...block.matchAll(/d: "([^"]+)"/g)].map((m) => m[1]);
-}
-
-/** Breaks text into lines no wider than `width` at `size`px. */
-function wrap(text, size, width, scale = 1) {
-  const lines = [];
-  let line = "";
-  for (const word of text.split(" ")) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && quicksand(next, size) * scale > width) {
-      lines.push(line);
-      line = word;
-    } else line = next;
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
-const ABOUT = {
-  intro:
-    "I'm a software developer who builds web apps and AI tools. I learned through internships and team projects, and I enjoy solving real problems with practical software.",
-  now: ["Now", "AI Developer Intern", "CamCyber · since Aug 2026", "Briefcase"],
-  education: ["Education", "Bachelor of Computer Science", "CADT · 2024 – present", "GraduationCap"],
-  location: ["Location", "Phnom Penh", "Cambodia · UTC+7", "MapPin"],
-  languages: [
-    ["Khmer", "Native", 100],
-    ["English", "IELTS 6.0", 67],
-    ["Japanese", "JLPT N4", 33],
-  ],
-};
-
-function about(t, mode) {
-  const W = 880;
-  const gap = 12;
-  const pad = 20;
-  const col = (W - gap * 2) / 3;
-  const light = mode === "light";
-  const tileFill = light ? "rgb(246 249 252 / 0.92)" : "rgb(21 27 37 / 0.79)";
-  const tileEdge = light ? "rgb(11 26 48 / 0.1)" : "rgb(255 255 255 / 0.1)";
-  const accentFill = "rgb(8 90 163 / 0.84)"; // --button deepened with 22% black, 84% opaque
-  const muted = t.muted;
-
-  const tile = (x, y, w, h, accent) =>
-    `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="16" fill="${accent ? accentFill : tileFill}" stroke="${accent ? "rgb(255 255 255 / 0.22)" : tileEdge}" filter="url(#sh)"/>` +
-    // The glass's lit top edge.
-    `<path d="M${x + 16} ${y + 1.5}H${x + w - 16}" stroke="rgb(255 255 255 / ${accent ? 0.42 : light ? 0.9 : 0.2})" stroke-width="1"/>`;
-
-  const label = (x, y, text, icon, ink) => {
-    const ico = 15;
-    return (
-      `<g transform="translate(${x} ${y - 12}) scale(${ico / 256})" fill="${ink}">${phosphor(icon).map((d) => `<path d="${d}"/>`).join("")}</g>` +
-      `<text class="s" x="${x + ico + 7}" y="${y}" font-size="13" fill="${ink}">${esc(text)}</text>`
-    );
-  };
-
-  // A fact tile: label, value (wrapped), detail. Returns its content and natural height.
-  const fact = ([lab, value, detail, icon], x, y, w, { accent, size = 16, weight = 600, lead = 1.35 }) => {
-    const ink = accent ? "#ffffff" : t.text;
-    const sub = accent ? "#ffffff" : muted;
-    let cy = y + pad + 13;
-    let s = label(x + pad, cy, lab, icon, sub);
-    cy += 10;
-    for (const line of wrap(value, size, w - pad * 2, 1.06)) {
-      cy += size * lead;
-      s += `<text class="s" x="${x + pad}" y="${cy - size * 0.28}" font-size="${size}" font-weight="${weight}" letter-spacing="${size > 20 ? -0.5 : 0}" fill="${ink}">${esc(line)}</text>`;
-    }
-    cy += 8 + 13 * 1.5;
-    s += `<text class="s" x="${x + pad}" y="${cy - 5}" font-size="13" fill="${sub}">${esc(detail)}</text>`;
-    return { svg: s, h: cy + pad - y };
-  };
-
-  // Row 1: the intro over two columns, then "now" on the accent glass.
-  const introW = col * 2 + gap;
-  const introLines = wrap(ABOUT.intro, 17, introW - pad * 2, 1.02);
-  const introH = introLines.length * 17 * 1.6 + pad * 2;
-  const now = fact(ABOUT.now, col * 2 + gap * 2, 0, col, { accent: true, size: 18 });
-  const row1 = Math.max(introH, now.h);
-  let body = tile(0, 0, introW, row1) + tile(col * 2 + gap * 2, 0, col, row1, true) + now.svg;
-  const introTop = (row1 - introLines.length * 17 * 1.6) / 2;
-  introLines.forEach((line, i) => {
-    body += `<text class="s" x="${pad}" y="${introTop + (i + 1) * 17 * 1.6 - 17 * 0.42}" font-size="17" fill="${t.text}">${esc(line)}</text>`;
-  });
-
-  // Row 2: education, location, languages.
-  const y2 = row1 + gap;
-  const edu = fact(ABOUT.education, 0, y2, col, {});
-  const loc = fact(ABOUT.location, col + gap, y2, col, { size: 24, weight: 700, lead: 1.15 });
-  // Languages: name, a bar, the level at its end.
-  const lx = col * 2 + gap * 2;
-  let langs = label(lx + pad, y2 + pad + 13, "Languages", "Globe", muted);
-  const nameW = Math.max(...ABOUT.languages.map(([n]) => quicksand(n, 14) * 1.08));
-  const levelW = Math.max(...ABOUT.languages.map(([, l]) => quicksand(l, 12) * 1.03));
-  const barX = lx + pad + nameW + 6;
-  const barW = col - pad * 2 - nameW - levelW - 12;
-  ABOUT.languages.forEach(([name, level, fill], i) => {
-    const ry = y2 + pad + 13 + 12 + i * 29 + 18;
-    langs +=
-      `<text class="s" x="${lx + pad}" y="${ry}" font-size="14" font-weight="600" fill="${t.text}">${esc(name)}</text>` +
-      `<rect x="${barX}" y="${ry - 7}" width="${barW}" height="5" rx="2.5" fill="${light ? "#b3b5ba" : "#45484d"}"/>` +
-      `<rect x="${barX}" y="${ry - 7}" width="${(barW * fill) / 100}" height="5" rx="2.5" fill="${t.accent}"/>` +
-      `<text class="s" x="${lx + col - pad}" y="${ry}" text-anchor="end" font-size="12" fill="${muted}">${esc(level)}</text>`;
-  });
-  const langH = pad + 13 + 12 + 3 * 29 + pad - 2;
-  const row2 = Math.max(edu.h, loc.h, langH);
-  body += tile(0, y2, col, row2) + edu.svg + tile(col + gap, y2, col, row2) + loc.svg + tile(lx, y2, col, row2) + langs;
-
-  const H = Math.ceil(y2 + row2 + 14);
-  const defs = `<defs><filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="rgb(3 10 23)" flood-opacity="${light ? 0.12 : 0.3}"/></filter></defs>`;
-  const alt =
-    `${ABOUT.intro} Now: ${ABOUT.now[1]}, ${ABOUT.now[2]}. Education: ${ABOUT.education[1]}, ${ABOUT.education[2]}. ` +
-    `Location: ${ABOUT.location[1]}, ${ABOUT.location[2]}. Languages: ` +
-    ABOUT.languages.map(([n, l]) => `${n} (${l})`).join(", ") + ".";
-  return svg({ w: W, h: H, label: alt, fonts: ["sans"], body: defs + body });
-}
-
 // ---- Tech stack as buttons ----
 //
-// Each tool is a button (as the buttons under the hero: 12px corners, logo
-// then label). STACK_STYLES are the looks to choose from:
-//   fill     gray fill, as the secondary buttons
-//   accent   the accent fill with white logos, as the primary button
-//   tint     each button tinted with its brand's colour
-//   outline  a thin border, no fill
-//   panels   the six group panels, with small gray buttons inside
+// Each tool is a gray button, as the secondary buttons under the hero (12px
+// corners, logo then label), with each group's name on the left.
 
-const STACK_STYLES = ["fill", "accent", "tint", "outline", "panels"];
-/** The style the README uses. */
-const STACK_STYLE = "fill";
-
-const rgba = (hex, a) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return `rgb(${r} ${g} ${b} / ${a})`;
-};
-
-function chip(style, name, slug, x, y, size, t, mode) {
-  const small = size === "small";
-  const h = small ? 32 : 40;
-  const fs = small ? 13 : 15;
+function chip(name, slug, x, y, t, mode) {
+  const h = 40;
+  const fs = 15;
   const ico = Math.round(fs * 1.15);
-  const padX = small ? 11 : 15;
-  const gap = small ? 6 : 8;
+  const padX = 15;
+  const gap = 8;
   const w = Math.round(padX * 2 + ico + gap + quicksand(name, fs) * 1.03);
-  const { path, color } = logo(slug, t);
-  let fill = t.fill;
-  let stroke = mode === "light" ? "rgb(15 30 40 / 0.14)" : "none";
-  let ink = t.text;
-  let mark = color;
-  if (style === "accent") {
-    fill = t.button;
-    stroke = "none";
-    ink = "#ffffff";
-    mark = "#ffffff";
-  } else if (style === "tint") {
-    const brand = color.length === 7 ? color : t.accent;
-    fill = rgba(brand, mode === "light" ? 0.1 : 0.16);
-    stroke = rgba(brand, mode === "light" ? 0.35 : 0.4);
-  } else if (style === "outline") {
-    fill = "none";
-    stroke = mode === "light" ? "rgb(15 30 40 / 0.22)" : "rgb(130 150 155 / 0.35)";
-  }
+  const stroke = mode === "light" ? "rgb(15 30 40 / 0.14)" : "none";
   const svgText =
-    `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="${small ? 10 : 12}" fill="${fill}" stroke="${stroke}"/>` +
-    `<g transform="translate(${x + padX} ${y + (h - ico) / 2}) scale(${ico / 24})"><path d="${path}" fill="${mark}"/></g>` +
-    `<text class="s" x="${x + padX + ico + gap}" y="${y + h / 2 + fs * 0.34}" font-size="${fs}" font-weight="500" fill="${ink}">${esc(name)}</text>`;
+    `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="12" fill="${t.fill}" stroke="${stroke}"/>` +
+    stackLogo(slug, t, mode, x + padX, y + (h - ico) / 2, ico) +
+    `<text class="s" x="${x + padX + ico + gap}" y="${y + h / 2 + fs * 0.34}" font-size="${fs}" font-weight="500" fill="${t.text}">${esc(name)}</text>`;
   return { w, h, svg: svgText };
 }
 
 /** Lays buttons out in rows from (x, y) within `width`; returns the svg and the height used. */
-function flow(style, items, x, y, width, size, t, mode) {
-  const gap = size === "small" ? 8 : 10;
+function flow(items, x, y, width, t, mode) {
+  const gap = 10;
   let cx = x;
   let cy = y;
   let rowH = 0;
   let body = "";
   for (const [name, slug] of items) {
-    let c = chip(style, name, slug, 0, 0, size, t, mode);
+    let c = chip(name, slug, 0, 0, t, mode);
     if (cx > x && cx + c.w > x + width) {
       cx = x;
       cy += rowH + gap;
     }
-    c = chip(style, name, slug, cx, cy, size, t, mode);
+    c = chip(name, slug, cx, cy, t, mode);
     body += c.svg;
     cx += c.w + gap;
     rowH = c.h;
@@ -519,69 +385,32 @@ function flow(style, items, x, y, width, size, t, mode) {
   return { svg: body, h: cy + rowH - y };
 }
 
-function stackButtons(style, t, mode) {
+function stack(t, mode) {
   const W = 880;
+  const labelW = 190;
   let body = "";
   let H = 0;
-  if (style === "panels") {
-    const cols = 3;
-    const gap = 20;
-    const pw = (W - gap * (cols - 1)) / cols;
-    for (let row = 0; row < 2; row++) {
-      const groups = STACK.slice(row * cols, row * cols + cols);
-      const flows = groups.map(([, items], c) => flow("fill", items, c * (pw + gap) + 18, H + 66, pw - 36, "small", t, mode));
-      const ph = 66 + Math.max(...flows.map((f) => f.h)) + 20;
-      groups.forEach(([group], c) => {
-        const x = c * (pw + gap);
-        body +=
-          `<rect x="${x + 0.5}" y="${H + 0.5}" width="${pw - 1}" height="${ph - 1}" rx="18" fill="${t.panel}" stroke="${t.line}"/>` +
-          `<text class="m" x="${x + 20}" y="${H + 34}" font-size="13" font-weight="500" letter-spacing="0.6" fill="${t.accent}">${String(row * cols + c + 1).padStart(2, "0")}</text>` +
-          `<text class="s" x="${x + 48}" y="${H + 35}" font-size="17" font-weight="700" fill="${t.text}">${esc(group)}</text>` +
-          flows[c].svg;
-      });
-      H += ph + (row === 0 ? gap : 0);
-    }
-  } else {
-    // A label column, then each group's buttons.
-    const labelW = 190;
-    STACK.forEach(([group, items], i) => {
-      const f = flow(style, items, labelW, H, W - labelW, "regular", t, mode);
-      body +=
-        `<text class="m" x="0" y="${H + 25}" font-size="13" font-weight="500" letter-spacing="0.6" fill="${t.accent}">${String(i + 1).padStart(2, "0")}</text>` +
-        `<text class="s" x="28" y="${H + 26}" font-size="16" font-weight="700" fill="${t.text}">${esc(group)}</text>` +
-        f.svg;
-      H += f.h + (i < STACK.length - 1 ? 18 : 0);
-    });
-  }
+  STACK.forEach(([group, items], i) => {
+    const f = flow(items, labelW, H, W - labelW, t, mode);
+    body +=
+      `<text class="m" x="0" y="${H + 25}" font-size="13" font-weight="500" letter-spacing="0.6" fill="${t.accent}">${String(i + 1).padStart(2, "0")}</text>` +
+      `<text class="s" x="28" y="${H + 26}" font-size="16" font-weight="700" fill="${t.text}">${esc(group)}</text>` +
+      f.svg;
+    H += f.h + (i < STACK.length - 1 ? 18 : 0);
+  });
   const label = STACK.map(([g, items]) => `${g}: ${items.map(([n]) => n).join(", ")}`).join(". ");
-  return svg({ w: W, h: Math.ceil(H) + 1, label, fonts: ["sans", "mono"], body });
+  const defs = mode === "light" ? `<defs>${LIGHT_MARK_FILTER}</defs>` : "";
+  return svg({ w: W, h: Math.ceil(H) + 1, label, fonts: ["sans", "mono"], body: defs + body });
 }
 
 // ---- Write everything ----
 
-// `--preview=<dir>` writes every stack style there with a page to compare them.
-const preview = process.argv.find((a) => a.startsWith("--preview="))?.slice(10);
-if (preview) {
-  mkdirSync(preview, { recursive: true });
-  let html = `<!doctype html><meta charset="utf-8"><title>Tech stack styles</title><style>body{margin:0;font:15px system-ui;background:#888}section{padding:28px 40px}h2{margin:0 0 16px;font-size:18px}.d{background:#0d1117;color:#e6edf3}.l{background:#fff;color:#1f2328}img{display:block;max-width:880px;width:100%}</style>`;
-  STACK_STYLES.forEach((style, i) => {
-    for (const [mode, t] of Object.entries(THEMES)) {
-      writeFileSync(join(preview, `stack-${style}-${mode}.svg`), stackButtons(style, t, mode));
-      html += `<section class="${mode[0]}"><h2>${i + 1}. ${style} (${mode})</h2><img src="stack-${style}-${mode}.svg"></section>`;
-    }
-  });
-  writeFileSync(join(preview, "index.html"), html);
-  console.log(`Wrote the stack styles to ${preview}.`);
-  process.exit(0);
-}
-
-const TITLES = ["About me", "Tech stack", "Experience"];
+const TITLES = ["Tech stack", "Experience"];
 
 for (const [mode, t] of Object.entries(THEMES)) {
   out(`hero-${mode}.svg`, hero(t, mode));
-  out(`about-${mode}.svg`, about(t, mode));
   TITLES.forEach((text, i) => out(`titles/${String(i + 1).padStart(2, "0")}-${mode}.svg`, title(i + 1, text, t)));
-  out(`stack-${mode}.svg`, stackButtons(STACK_STYLE, t, mode));
+  out(`stack-${mode}.svg`, stack(t, mode));
   out(`route-${mode}.svg`, route(t));
   for (const b of BUTTONS) out(`buttons/${b[0]}-${mode}.svg`, button(b, t, mode));
 }
